@@ -19,6 +19,9 @@ const suspiciousNames = new Set([
 ]);
 const suspiciousMarkers = [
     ['node', ' ', 'api', '.', 'js'].join(''),
+    ['node', ' ', 'init'].join(''),
+    ['split', 'Lane'].join(''),
+    ['(global', ',', 'require)'].join(''),
     ['global', '[', "'!", "']"].join(''),
     ['String', '.', 'from', 'CharCode', '('].join(''),
     ['new', ' ', 'Function', '('].join(''),
@@ -63,7 +66,7 @@ function walk(directory) {
             if (contents.includes(marker)) addFinding(`${relativePath}: suspicious code marker detected`);
         }
 
-        if ((relativePath === 'postcss.config.js' || relativePath === 'tailwind.config.js') && contents.split('\n').some((line) => line.length > 500)) {
+        if ((relativePath === 'postcss.config.js' || relativePath === 'tailwind.config.js' || relativePath === 'vite.config.js') && contents.split('\n').some((line) => line.length > 500)) {
             addFinding(`${relativePath}: unusually obfuscated long line`);
         }
     }
