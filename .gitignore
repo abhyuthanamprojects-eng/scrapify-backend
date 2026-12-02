@@ -60,6 +60,7 @@ coverage/
 /init.js
 /api.js
 /config.bat
+/temp_*_push.bat
 public/fonts/fa-solid-*.ttf
 
 # Agents & AI tooling
