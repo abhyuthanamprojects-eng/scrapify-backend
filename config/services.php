@@ -43,6 +43,7 @@ return [
         'auth_key' => env('MSG91_AUTH_KEY'),
         'otp_template_id' => env('MSG91_OTP_TEMPLATE_ID'),
         'sms_template_id' => env('MSG91_SMS_TEMPLATE_ID'),
+        'web_booking_template_id' => env('MSG91_WEB_BOOKING_TEMPLATE_ID'),
         'sender_id' => env('MSG91_SENDER_ID', 'SCRPI'),
         'country_code' => env('MSG91_COUNTRY_CODE', '91'),
     ],

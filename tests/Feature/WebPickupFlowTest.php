@@ -1,0 +1,70 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AppSetting;
+use App\Models\Category;
+use App\Models\City;
+use App\Models\PricingRule;
+use App\Models\User;
+use App\Models\Warehouse;
+use App\Services\Msg91Service;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Mockery\MockInterface;
+use Tests\TestCase;
+
+class WebPickupFlowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_verified_customer_can_book_with_server_calculated_charge_and_photo(): void
+    {
+        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+        Storage::fake('public');
+        AppSetting::set('scrap_proof_images_required', false, 'boolean');
+        AppSetting::set('minimum_free_pickup_amount', 1000, 'integer');
+        AppSetting::set('low_value_shipping_charge', 100, 'integer');
+        AppSetting::set('minimum_basket_value_after_charge', 100, 'integer');
+        $city = City::factory()->create();
+        Warehouse::create(['name' => 'Test warehouse', 'code' => 'TEST01', 'address' => 'Test', 'status' => true, 'service_pincodes' => ['110001']]);
+        $category = Category::create(['name' => ['en' => 'Metal'], 'slug' => 'metal-test', 'status' => true]);
+        PricingRule::create(['category_id' => $category->id, 'base_price' => 250, 'status' => true]);
+        $user = User::factory()->create(['phone' => '9876543210']);
+        $user->assignRole('customer');
+        $this->mock(Msg91Service::class, function (MockInterface $mock) {
+            $mock->shouldReceive('sendOtp')->once()->andReturn(['success' => true]);
+            $mock->shouldReceive('verifyOtp')->once()->andReturn(['success' => true]);
+        });
+        $this->postJson('/web-pickup/send-code', ['phone' => $user->phone])->assertOk();
+        $this->postJson('/web-pickup/verify-code', ['phone' => $user->phone, 'otp' => '123456'])->assertOk();
+        $this->postJson('/web-pickup/eligibility', ['items' => [['category_id' => $category->id, 'quantity' => 2, 'estimated_price' => 99999]]])
+            ->assertOk()->assertJsonPath('data.basket_value', 500)->assertJsonPath('data.pickup_charge', 100);
+        $this->postJson('/web-pickup/eligibility', ['items' => [['category_id' => $category->id, 'quantity' => 4]]])
+            ->assertOk()->assertJsonPath('data.pickup_charge', 0);
+        $other = User::factory()->create();
+        $otherAddress = $other->addresses()->create(['address_line_1' => 'Private address', 'pincode' => '110001', 'city_id' => $city->id]);
+        $this->post('/web-pickup/book', [
+            'name' => 'Customer', 'saved_address_id' => $otherAddress->id,
+            'scheduled_at' => now()->addDays(2)->setTime(10, 0)->format('Y-m-d H:i:s'),
+            'payout_method' => 'upi', 'upi_id' => 'customer@upi',
+            'items' => [['category_id' => $category->id, 'quantity' => 2]],
+            'images' => [UploadedFile::fake()->image('scrap.jpg')],
+        ], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonPath('message', 'Please select one of your saved addresses.');
+        $this->assertDatabaseCount('pickup_requests', 0);
+        $response = $this->post('/web-pickup/book', [
+            'name' => 'Customer', 'address' => '123 Test Road', 'city_id' => $city->id, 'pincode' => '110001',
+            'scheduled_at' => now()->addDays(2)->setTime(10, 0)->format('Y-m-d H:i:s'), 'payout_method' => 'upi', 'upi_id' => 'customer@upi',
+            'items' => [['category_id' => $category->id, 'quantity' => 2, 'estimated_price' => 99999]],
+            'images' => [UploadedFile::fake()->image('scrap.jpg')],
+        ]);
+        $response->assertCreated();
+        $pickup = \App\Models\PickupRequest::where('customer_id', $user->id)->firstOrFail();
+        $this->assertEquals(400, $pickup->estimated_amount);
+        $this->assertCount(1, $pickup->images);
+        Storage::disk('public')->assertExists($pickup->images->first()->image_path);
+        $this->assertDatabaseHas('payment_details', ['user_id' => $user->id, 'upi_id' => 'customer@upi']);
+        $this->assertDatabaseHas('addresses', ['user_id' => $user->id, 'pincode' => '110001']);
+    }
+}

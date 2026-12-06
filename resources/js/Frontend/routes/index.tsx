@@ -3,7 +3,7 @@ import { Navbar } from "@/components/site/Navbar";
 import { Hero } from "@/components/site/Hero";
 import { Stats } from "@/components/site/Stats";
 import { Services } from "@/components/site/Services";
-import { BookPickup } from "@/components/site/BookPickup";
+import { WebBooking } from "@/components/site/WebBooking";
 import { HowItWorks } from "@/components/site/HowItWorks";
 import { Reviews } from "@/components/site/Reviews";
 import { FAQ } from "@/components/site/FAQ";
@@ -38,7 +38,7 @@ function Index() {
       <Hero />
       <Stats />
       <Services />
-      {/* <BookPickup /> */}
+      <WebBooking />
       <HowItWorks />
       <Reviews />
       <FAQ />

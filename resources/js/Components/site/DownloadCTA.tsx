@@ -1,8 +1,26 @@
 import { motion } from "framer-motion";
+import { useEffect } from "react";
 const appMockup = "/images/new/app-mockup.png";
-import { StoreBadges } from "./StoreBadges";
+import { appStoreUrl, googlePlayUrl, StoreBadges } from "./StoreBadges";
 
 export function DownloadCTA() {
+  useEffect(() => {
+    const openDeviceStore = () => {
+      if (window.location.hash !== "#download") return;
+
+      const { userAgent, platform, maxTouchPoints } = window.navigator;
+      if (/Android/i.test(userAgent)) {
+        window.location.replace(googlePlayUrl);
+      } else if (/iPad|iPhone|iPod/i.test(userAgent) || (platform === "MacIntel" && maxTouchPoints > 1)) {
+        window.location.replace(appStoreUrl);
+      }
+    };
+
+    openDeviceStore();
+    window.addEventListener("hashchange", openDeviceStore);
+    return () => window.removeEventListener("hashchange", openDeviceStore);
+  }, []);
+
   return (
     <section id="download" className="py-20 md:py-28 gradient-mint">
       <div className="mx-auto w-[min(900px,94%)] text-center">

@@ -71,6 +71,7 @@ export function Services() {
         </div>
 
         <p className="mt-8 text-sm italic text-muted-foreground">…and many more</p>
+        <a href="#book" className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground hover:opacity-90">Book a pickup</a>
       </div>
     </section>
   );

@@ -1,10 +1,10 @@
 import appStoreBadge from "@/assets/app-store-badge.png";
 import googlePlayBadge from "@/assets/google-play-badge.png";
 
-const googlePlayUrl =
-  "https://play.google.com/store/apps/details?id=com.abhyuthanam.scrapify&pcampaignid=web_share";
+export const googlePlayUrl =
+  "https://play.google.com/store/apps/details?id=com.abhyuthanam.scrapify";
 
-const appStoreUrl = "https://apps.apple.com/us/app/scrapify/id6775160804";
+export const appStoreUrl = "https://apps.apple.com/us/app/scrapify-ai/id6775160804";
 
 export function StoreBadges({ className = "" }: { className?: string }) {
   return (
