@@ -19,6 +19,29 @@ class WebPickupFlowTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_options_include_image_priced_subcategories_for_the_shared_catalog(): void
+    {
+        $parent = Category::create([
+            'name' => ['en' => 'E-Waste'],
+            'slug' => 'e-waste',
+            'status' => true,
+        ]);
+        $child = Category::create([
+            'name' => ['en' => 'Air Conditioner'],
+            'slug' => 'air-conditioner',
+            'parent_id' => $parent->id,
+            'status' => true,
+            'image_path' => 'images/categories/air-conditioner.jpg',
+        ]);
+        PricingRule::create(['category_id' => $child->id, 'base_price' => 3050, 'status' => true]);
+
+        $this->getJson('/web-pickup/options')
+            ->assertOk()
+            ->assertJsonPath('categories.0.children.0.name', 'Air Conditioner')
+            ->assertJsonPath('categories.0.children.0.image', url('images/categories/air-conditioner.jpg'))
+            ->assertJsonPath('categories.0.children.0.base_price', '3050.00');
+    }
+
     public function test_verified_customer_can_book_with_server_calculated_charge_and_photo(): void
     {
         $this->seed(\Database\Seeders\RolePermissionSeeder::class);

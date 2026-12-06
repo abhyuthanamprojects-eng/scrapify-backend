@@ -23,24 +23,44 @@ class WebPickupController extends Controller
             'id' => $type->id, 'name' => $type->getTranslatedName(), 'image' => $type->image_url,
         ]);
         $categories = Category::where('status', true)->whereNull('parent_id')
-            ->with(['attributes.options', 'pricingRules'])->get()->map(fn ($category) => [
-                'id' => $category->id, 'type_id' => $category->category_type_id,
-                'name' => $category->getTranslatedName(), 'image' => $category->image_url,
-                'pricing_type' => $category->pricingRules->firstWhere('attribute_option_id', null)?->pricing_type ?? 'per_piece',
-                'attributes' => $category->attributes->map(fn ($attribute) => [
-                    'id' => $attribute->id, 'name' => $attribute->name['en'] ?? 'Detail',
-                    'required' => (bool) $attribute->pivot->is_required,
-                    'options' => $attribute->options->map(fn ($option) => [
-                        'id' => $option->id, 'name' => is_array($option->value) ? ($option->value['en'] ?? '') : $option->value,
-                    ]),
-                ]),
-            ]);
+            ->with([
+                'attributes.options', 'pricingRules',
+                'children' => fn ($query) => $query->where('status', true)
+                    ->with(['attributes.options', 'pricingRules']),
+            ])->get()->map(fn ($category) => $this->serializeCategory($category));
         return response()->json([
             'types' => $types, 'categories' => $categories,
             'cities' => City::where('status', true)->get(['id', 'name']),
             'proof_labels' => AppSetting::get('scrap_proof_images_required', true)
                 ? AppSetting::get('scrap_proof_image_labels', ['front', 'back', 'left', 'right']) : [],
         ]);
+    }
+
+    private function serializeCategory(Category $category): array
+    {
+        $baseRule = $category->pricingRules->firstWhere('attribute_option_id', null);
+
+        return [
+            'id' => $category->id,
+            'type_id' => $category->category_type_id,
+            'parent_id' => $category->parent_id,
+            'name' => $category->getTranslatedName(),
+            'image' => $category->image_url,
+            'pricing_type' => $baseRule?->pricing_type ?? 'per_piece',
+            'base_price' => $baseRule?->base_price,
+            'attributes' => $category->attributes->map(fn ($attribute) => [
+                'id' => $attribute->id,
+                'name' => is_array($attribute->name) ? ($attribute->name['en'] ?? 'Detail') : ($attribute->name ?? 'Detail'),
+                'required' => (bool) $attribute->pivot->is_required,
+                'options' => $attribute->options->map(fn ($option) => [
+                    'id' => $option->id,
+                    'name' => is_array($option->value) ? ($option->value['en'] ?? '') : $option->value,
+                ]),
+            ]),
+            'children' => $category->relationLoaded('children')
+                ? $category->children->map(fn ($child) => $this->serializeCategory($child))->values()
+                : [],
+        ];
     }
 
     public function sendCode(Request $request, Msg91Service $sms)
@@ -89,7 +109,7 @@ class WebPickupController extends Controller
         ]);
         $items = [];
         foreach ($validated['items'] as $item) {
-            $category = Category::where('status', true)->whereNull('parent_id')->with('attributes.options')->find($item['category_id']);
+            $category = Category::where('status', true)->with('attributes.options')->find($item['category_id']);
             if (! $category || (empty($item['quantity']) && empty($item['weight']))) {
                 return response()->json(['message' => 'Select an available item and enter its quantity.'], 422);
             }
@@ -144,7 +164,7 @@ class WebPickupController extends Controller
         if (! $available) return response()->json(['message' => 'This pickup slot is unavailable. Please choose another time.'], 422);
         $items = $request->input('items');
         foreach ($items as &$item) {
-            $category = Category::where('status', true)->whereNull('parent_id')->with('attributes.options')->find($item['category_id']);
+            $category = Category::where('status', true)->with('attributes.options')->find($item['category_id']);
             if (! $category || (empty($item['quantity']) && empty($item['weight']))) {
                 return response()->json(['message' => 'Select an available item and enter its quantity.'], 422);
             }
