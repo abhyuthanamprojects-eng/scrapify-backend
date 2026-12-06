@@ -73,19 +73,19 @@ class WebPickupFlowTest extends TestCase
             'scheduled_at' => now()->addDays(2)->setTime(10, 0)->format('Y-m-d H:i:s'),
             'payout_method' => 'upi', 'upi_id' => 'customer@upi',
             'items' => [['category_id' => $category->id, 'quantity' => 2]],
-            'images' => [UploadedFile::fake()->image('scrap.jpg')],
+            'images' => [UploadedFile::fake()->image('scrap-front.jpg'), UploadedFile::fake()->image('scrap-back.jpg')],
         ], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonPath('message', 'Please select one of your saved addresses.');
         $this->assertDatabaseCount('pickup_requests', 0);
         $response = $this->post('/web-pickup/book', [
             'name' => 'Customer', 'address' => '123 Test Road', 'city_id' => $city->id, 'pincode' => '110001',
             'scheduled_at' => now()->addDays(2)->setTime(10, 0)->format('Y-m-d H:i:s'), 'payout_method' => 'upi', 'upi_id' => 'customer@upi',
             'items' => [['category_id' => $category->id, 'quantity' => 2, 'estimated_price' => 99999]],
-            'images' => [UploadedFile::fake()->image('scrap.jpg')],
+            'images' => [UploadedFile::fake()->image('scrap-front.jpg'), UploadedFile::fake()->image('scrap-back.jpg')],
         ]);
         $response->assertCreated();
         $pickup = \App\Models\PickupRequest::where('customer_id', $user->id)->firstOrFail();
         $this->assertEquals(400, $pickup->estimated_amount);
-        $this->assertCount(1, $pickup->images);
+        $this->assertCount(2, $pickup->images);
         Storage::disk('public')->assertExists($pickup->images->first()->image_path);
         $this->assertDatabaseHas('payment_details', ['user_id' => $user->id, 'upi_id' => 'customer@upi']);
         $this->assertDatabaseHas('addresses', ['user_id' => $user->id, 'pincode' => '110001']);

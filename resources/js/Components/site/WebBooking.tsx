@@ -112,8 +112,8 @@ export function WebBooking() {
   const nextStep = () => {
     setError('');
     if (step === 0 && (!items.length || items.some(i => !i.quantity || Number(i.quantity) <= 0 || (i.category.pricing_type !== 'per_kg' && !Number.isInteger(Number(i.quantity))) || i.category.attributes.some(a => a.required && !i.attributes[a.id])))) return setError('Select at least one item and complete its quantity and required details.');
-    if (step === 1 && (!photos.length || (data?.proof_labels || []).some(label => !proof[label.toLowerCase().trim()]))) return setError('Add a reference photo and each required proof photo.');
-    if (step === 1 && (photos.length > 10 || [...photos, ...Object.values(proof)].some(file => file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)))) return setError('Use JPEG, PNG or WebP images up to 5 MB each, with no more than 10 reference photos.');
+    if (step === 1 && (photos.length < 2 || (data?.proof_labels || []).some(label => !proof[label.toLowerCase().trim()]))) return setError('Add 2–3 reference photos and each required side photo.');
+    if (step === 1 && (photos.length > 3 || [...photos, ...Object.values(proof)].some(file => file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)))) return setError('Use JPEG, PNG or WebP images up to 5 MB each, with no more than 3 reference photos.');
     if (step === 2 && (!name.trim() || !verified)) return setError('Enter your name and verify your mobile number.');
     if (step === 3 && ((!savedAddress && (!address.trim() || !city || !/^\d{6}$/.test(pincode))) || !date || !time)) return setError('Complete the address, date and available pickup time.');
     if (step === 3 && new Date(`${date}T${time}:00`).getTime() <= Date.now()) return setError('Choose a pickup time in the future.');

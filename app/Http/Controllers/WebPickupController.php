@@ -136,7 +136,7 @@ class WebPickupController extends Controller
             return response()->json(['message' => 'Please verify your mobile number again.'], 403);
         }
         $request->validate([
-            'name' => 'required|string|max:100', 'images' => 'required|array|min:1|max:10',
+            'name' => 'required|string|max:100', 'images' => 'required|array|min:2|max:3',
             'images.*' => 'required|image|mimes:jpeg,jpg,png,webp|max:5120',
             'pincode' => ['required_without:saved_address_id', 'nullable', 'regex:/^[0-9]{6}$/'],
             'address' => 'required_without:saved_address_id|nullable|string|max:1000', 'city_id' => 'required_without:saved_address_id|nullable|exists:cities,id',
