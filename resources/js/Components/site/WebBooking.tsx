@@ -21,7 +21,9 @@ function QuantityField({ item, fieldClass, onChange }: { item: Item; fieldClass:
   const wholeUnits = item.category.pricing_type !== 'per_kg';
   const presets = Array.from({ length: 10 }, (_, index) => String(index + 1));
   const isPreset = presets.includes(item.quantity);
-  const isCustom = item.quantityMode === 'custom' || (!isPreset && Boolean(item.quantity));
+  // A custom field must only appear after the user explicitly chooses
+  // "Other / custom". Never infer it from a leftover numeric draft value.
+  const isCustom = item.quantityMode === 'custom';
   const selectValue = isPreset ? item.quantity : isCustom ? 'custom' : '';
 
   return <div className="mt-1">
