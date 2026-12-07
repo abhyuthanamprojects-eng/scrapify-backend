@@ -1,10 +1,10 @@
 import { motion } from "framer-motion";
-const paper = "/images/new/cat-paper.png";
-const metal = "/images/new/cat-metal.png";
-const plastic = "/images/new/cat-plastic.png";
-const ewaste = "/images/new/cat-ewaste.png";
-const glass = "/images/new/cat-glass.png";
-const battery = "/images/new/cat-battery.png";
+const paper = "/images/new/optimized/cat-paper.webp";
+const metal = "/images/new/optimized/cat-metal.webp";
+const plastic = "/images/new/optimized/cat-plastic.webp";
+const ewaste = "/images/new/optimized/cat-ewaste.webp";
+const glass = "/images/new/optimized/cat-glass.webp";
+const battery = "/images/new/optimized/cat-battery.webp";
 
 const services = [
   { name: "E-Waste", img: ewaste, price: "₹ 60/kg", tone: "from-primary/20 to-primary-glow/10" },

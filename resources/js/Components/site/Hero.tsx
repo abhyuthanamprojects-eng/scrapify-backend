@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
 import { Recycle, IndianRupee, Leaf } from "lucide-react";
-const collectorMale = "/images/new/collector-male.png";
-const collectorFemale = "/images/new/collector-female.png";
-const appMockup = "/images/new/app-mockup.png";
+const collectorMale = { webp: "/images/new/optimized/collector-male.webp", fallback: "/images/new/collector-male.png" };
+const collectorFemale = { webp: "/images/new/optimized/collector-female.webp", fallback: "/images/new/collector-female.png" };
+const appMockup = { webp: "/images/new/optimized/app-mockup.webp", fallback: "/images/new/app-mockup.png" };
 import { StoreBadges } from "./StoreBadges";
 
 export function Hero() {
@@ -83,11 +83,7 @@ export function Hero() {
               transition={{ duration: 0.8, delay: 0.4 }}
               className="col-span-3 md:col-span-3 flex justify-start items-end overflow-visible"
             >
-              <img
-                src={collectorMale}
-                alt="Scrapify collector"
-                className="w-full h-auto max-w-none scale-[1.4] md:scale-[1.6] origin-bottom drop-shadow-[0_20px_30px_rgba(0,0,0,0.15)] animate-float-slow"
-              />
+              <picture><source type="image/webp" srcSet={collectorMale.webp} /><img src={collectorMale.fallback} alt="Scrapify collector" decoding="async" className="w-full h-auto max-w-none scale-[1.4] md:scale-[1.6] origin-bottom drop-shadow-[0_20px_30px_rgba(0,0,0,0.15)] animate-float-slow" /></picture>
             </motion.div>
 
             <motion.div
@@ -99,11 +95,7 @@ export function Hero() {
               <div className="relative mx-auto max-w-3xl scale-110 md:scale-125">
                 <div className="absolute -inset-8 rounded-[3rem] bg-primary/10 blur-3xl" />
                 <div className="relative rounded-[2.5rem] bg-card/60 p-3 md:p-6 shadow-elegant backdrop-blur">
-                  <img
-                    src={appMockup}
-                    alt="Scrapify app screens"
-                    className="w-full h-auto"
-                  />
+                  <picture><source type="image/webp" srcSet={appMockup.webp} /><img src={appMockup.fallback} alt="Scrapify app screens" fetchPriority="high" decoding="async" className="w-full h-auto" /></picture>
                 </div>
                 {/* badges */}
                 <motion.div
@@ -141,11 +133,7 @@ export function Hero() {
               transition={{ duration: 0.8, delay: 0.4 }}
               className="col-span-3 md:col-span-3 flex justify-end items-end overflow-visible"
             >
-              <img
-                src={collectorFemale}
-                alt="Scrapify collector"
-                className="w-full h-auto max-w-none scale-[1.4] md:scale-[1.6] origin-bottom drop-shadow-[0_20px_30px_rgba(0,0,0,0.15)] animate-float-slow [animation-delay:-3s]"
-              />
+              <picture><source type="image/webp" srcSet={collectorFemale.webp} /><img src={collectorFemale.fallback} alt="Scrapify collector" decoding="async" className="w-full h-auto max-w-none scale-[1.4] md:scale-[1.6] origin-bottom drop-shadow-[0_20px_30px_rgba(0,0,0,0.15)] animate-float-slow [animation-delay:-3s]" /></picture>
             </motion.div>
           </div>
         </div>
