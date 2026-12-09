@@ -241,6 +241,11 @@ export default function Index({ settings, homeBanners = [] }) {
                                 <Input name="msg91_otp_template_id" label="OTP Template ID" description="DLT approved template ID for OTPs" />
                                 <Input name="msg91_sms_template_id" label="SMS Flow ID" description="Default Flow/Template ID for transactional SMS" />
 
+                                <div className="md:col-span-2 rounded-lg border border-blue-100 bg-blue-50 p-4 text-xs text-blue-800">
+                                    Website booking confirmation: approved Airtel DLT ID <strong>1077225390005298499</strong>, sender <strong>SCRPIF</strong>. Create a matching SMS Flow in MSG91, then paste its Flow ID below. The Airtel DLT ID cannot be used as the Flow ID.
+                                </div>
+                                <Input name="msg91_web_booking_template_id" label="Website Booking Confirmation Flow ID" description="MSG91 SMS Flow ID mapped to Airtel DLT template 1077225390005298499" />
+
                                 <div className="md:col-span-2 border-t border-gray-100 pt-4 mt-2">
                                     <h3 className="text-sm font-bold text-gray-700 mb-4">Event Specific Templates (Flow IDs)</h3>
                                 </div>
