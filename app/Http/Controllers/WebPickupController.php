@@ -31,8 +31,7 @@ class WebPickupController extends Controller
         return response()->json([
             'types' => $types, 'categories' => $categories,
             'cities' => City::where('status', true)->get(['id', 'name']),
-            'proof_labels' => AppSetting::get('scrap_proof_images_required', true)
-                ? AppSetting::get('scrap_proof_image_labels', ['front', 'back', 'left', 'right']) : [],
+            'proof_labels' => ['front', 'back', 'top', 'bottom'],
         ]);
     }
 
@@ -136,8 +135,12 @@ class WebPickupController extends Controller
             return response()->json(['message' => 'Please verify your mobile number again.'], 403);
         }
         $request->validate([
-            'name' => 'required|string|max:100', 'images' => 'required|array|min:2|max:3',
-            'images.*' => 'required|image|mimes:jpeg,jpg,png,webp|max:5120',
+            'name' => 'required|string|max:100',
+            'proof_images' => 'required|array',
+            'proof_images.front' => 'required|image|mimes:jpeg,jpg,png,webp|max:5120',
+            'proof_images.back' => 'required|image|mimes:jpeg,jpg,png,webp|max:5120',
+            'proof_images.top' => 'required|image|mimes:jpeg,jpg,png,webp|max:5120',
+            'proof_images.bottom' => 'required|image|mimes:jpeg,jpg,png,webp|max:5120',
             'pincode' => ['required_without:saved_address_id', 'nullable', 'regex:/^[0-9]{6}$/'],
             'address' => 'required_without:saved_address_id|nullable|string|max:1000', 'city_id' => 'required_without:saved_address_id|nullable|exists:cities,id',
             'scheduled_at' => 'required|date|after:now',

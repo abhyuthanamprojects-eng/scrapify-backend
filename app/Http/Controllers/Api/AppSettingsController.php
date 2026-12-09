@@ -246,7 +246,7 @@ class AppSettingsController extends Controller
                     ->all(),
                 'corporate_meeting_types' => AppSetting::get('corporate_meeting_types', ['in_person', 'google_meet', 'skype']),
                 'scrap_proof_images_required' => AppSetting::get('scrap_proof_images_required', true),
-                'scrap_proof_image_labels' => AppSetting::get('scrap_proof_image_labels', ['front', 'back', 'left', 'right']),
+                'scrap_proof_image_labels' => ['front', 'back', 'top', 'bottom'],
                 'home_banners' => HomeBanner::orderBy('sort_order')
                     ->get()
                     ->map(fn (HomeBanner $banner) => [

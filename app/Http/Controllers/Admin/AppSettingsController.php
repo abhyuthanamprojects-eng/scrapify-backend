@@ -62,7 +62,7 @@ class AppSettingsController extends Controller
             'corporate_categories' => $corporateCategories,
             'corporate_meeting_types' => AppSetting::get('corporate_meeting_types', ['in_person', 'google_meet', 'skype']),
             'scrap_proof_images_required' => AppSetting::get('scrap_proof_images_required', true),
-            'scrap_proof_image_labels' => AppSetting::get('scrap_proof_image_labels', ['front', 'back', 'left', 'right']),
+            'scrap_proof_image_labels' => ['front', 'back', 'top', 'bottom'],
 
             // Intervals
             'pickup_boy_location_interval_seconds' => AppSetting::get('pickup_boy_location_interval_seconds', 30),
@@ -148,7 +148,6 @@ class AppSettingsController extends Controller
         $jsonFields = [
             'donation_products',
             'corporate_meeting_types',
-            'scrap_proof_image_labels',
             'launch_campaign_images',
         ];
 

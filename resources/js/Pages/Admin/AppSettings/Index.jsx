@@ -180,7 +180,6 @@ export default function Index({ settings, homeBanners = [] }) {
                                     <p className="mt-1 text-xs text-blue-700">Use Category Types and enable “Show In Corporate Booking” for the corporate flow.</p>
                                 </div>
                                 <Input name="corporate_meeting_types" label="Corporate Meeting Types (comma separated)" description="Example: in_person, google_meet, skype" />
-                                <Input name="scrap_proof_image_labels" label="Scrap Proof Image Labels (comma separated)" description="Example: front, back, left, right" />
                             </div>
                         )}
 

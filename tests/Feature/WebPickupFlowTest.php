@@ -46,7 +46,7 @@ class WebPickupFlowTest extends TestCase
     {
         $this->seed(\Database\Seeders\RolePermissionSeeder::class);
         Storage::fake('public');
-        AppSetting::set('scrap_proof_images_required', false, 'boolean');
+        AppSetting::set('scrap_proof_images_required', true, 'boolean');
         AppSetting::set('minimum_free_pickup_amount', 1000, 'integer');
         AppSetting::set('low_value_shipping_charge', 100, 'integer');
         AppSetting::set('minimum_basket_value_after_charge', 100, 'integer');
@@ -73,19 +73,25 @@ class WebPickupFlowTest extends TestCase
             'scheduled_at' => now()->addDays(2)->setTime(10, 0)->format('Y-m-d H:i:s'),
             'payout_method' => 'upi', 'upi_id' => 'customer@upi',
             'items' => [['category_id' => $category->id, 'quantity' => 2]],
-            'images' => [UploadedFile::fake()->image('scrap-front.jpg'), UploadedFile::fake()->image('scrap-back.jpg')],
+            'proof_images' => ['front' => UploadedFile::fake()->image('scrap-front.jpg'), 'back' => UploadedFile::fake()->image('scrap-back.jpg'), 'top' => UploadedFile::fake()->image('scrap-top.jpg'), 'bottom' => UploadedFile::fake()->image('scrap-bottom.jpg')],
         ], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonPath('message', 'Please select one of your saved addresses.');
         $this->assertDatabaseCount('pickup_requests', 0);
+        $this->post('/web-pickup/book', [
+            'name' => 'Customer', 'address' => '123 Test Road', 'city_id' => $city->id, 'pincode' => '110001',
+            'scheduled_at' => now()->addDays(2)->setTime(10, 0)->format('Y-m-d H:i:s'), 'payout_method' => 'upi', 'upi_id' => 'customer@upi',
+            'items' => [['category_id' => $category->id, 'quantity' => 2]],
+            'proof_images' => ['front' => UploadedFile::fake()->image('front.jpg'), 'back' => UploadedFile::fake()->image('back.jpg'), 'top' => UploadedFile::fake()->image('top.jpg')],
+        ], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('proof_images.bottom');
         $response = $this->post('/web-pickup/book', [
             'name' => 'Customer', 'address' => '123 Test Road', 'city_id' => $city->id, 'pincode' => '110001',
             'scheduled_at' => now()->addDays(2)->setTime(10, 0)->format('Y-m-d H:i:s'), 'payout_method' => 'upi', 'upi_id' => 'customer@upi',
             'items' => [['category_id' => $category->id, 'quantity' => 2, 'estimated_price' => 99999]],
-            'images' => [UploadedFile::fake()->image('scrap-front.jpg'), UploadedFile::fake()->image('scrap-back.jpg')],
+            'proof_images' => ['front' => UploadedFile::fake()->image('scrap-front.jpg'), 'back' => UploadedFile::fake()->image('scrap-back.jpg'), 'top' => UploadedFile::fake()->image('scrap-top.jpg'), 'bottom' => UploadedFile::fake()->image('scrap-bottom.jpg')],
         ]);
         $response->assertCreated();
         $pickup = \App\Models\PickupRequest::where('customer_id', $user->id)->firstOrFail();
         $this->assertEquals(400, $pickup->estimated_amount);
-        $this->assertCount(2, $pickup->images);
+        $this->assertCount(4, $pickup->images);
         Storage::disk('public')->assertExists($pickup->images->first()->image_path);
         $this->assertDatabaseHas('payment_details', ['user_id' => $user->id, 'upi_id' => 'customer@upi']);
         $this->assertDatabaseHas('addresses', ['user_id' => $user->id, 'pincode' => '110001']);

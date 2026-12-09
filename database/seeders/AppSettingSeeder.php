@@ -28,7 +28,7 @@ class AppSettingSeeder extends Seeder
         AppSetting::set('corporate_categories', ['E-Waste, Electrical & Digital Devices', 'Metals, Power & Energy Hub', 'Old Furniture'], 'json', 'general');
         AppSetting::set('corporate_meeting_types', ['in_person', 'google_meet', 'skype'], 'json', 'general');
         AppSetting::set('scrap_proof_images_required', true, 'boolean', 'general');
-        AppSetting::set('scrap_proof_image_labels', ['front', 'back', 'left', 'right'], 'json', 'general');
+        AppSetting::set('scrap_proof_image_labels', ['front', 'back', 'top', 'bottom'], 'json', 'general');
 
         // Localization
         AppSetting::set('supported_languages', ['en', 'hi', 'gu'], 'json', 'localization');

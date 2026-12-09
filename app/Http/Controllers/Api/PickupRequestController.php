@@ -242,7 +242,7 @@ class PickupRequestController extends Controller
         }
 
         $proofImagesRequired = (bool) AppSetting::get('scrap_proof_images_required', true);
-        $requiredProofLabels = collect(AppSetting::get('scrap_proof_image_labels', ['front', 'back', 'left', 'right']))
+        $requiredProofLabels = collect(['front', 'back', 'top', 'bottom'])
             ->map(fn($label) => strtolower(trim((string) $label)))
             ->filter()
             ->values()
