@@ -58,7 +58,7 @@ class Msg91Service
             $templateId = trim($this->otpTemplateId);
             
             // MSG91 v5 OTP API often requires template_id and mobile as query parameters
-            $url = "{$this->baseUrl}/otp?template_id={$templateId}&mobile={$formattedMobile}&sender=" . trim($this->senderId);
+            $url = "{$this->baseUrl}/otp?template_id={$templateId}&mobile={$formattedMobile}&sender=" . trim($this->senderId) . "&otp_length=4";
 
             $response = Http::withHeaders([
                 'authkey' => trim($this->authKey),

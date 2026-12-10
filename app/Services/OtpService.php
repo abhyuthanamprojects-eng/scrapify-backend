@@ -11,7 +11,7 @@ class OtpService
     protected Msg91Service $msg91;
 
     /**
-     * Test/dummy phone numbers that always use fixed OTP '123456'.
+     * Test/dummy phone numbers that always use fixed OTP '1234'.
      */
     protected array $testNumbers = [
         '1111111111', // Admin
@@ -39,7 +39,7 @@ class OtpService
     /**
      * Send OTP to the mobile number.
      *
-     * - In local/testing or for test numbers: returns fixed '123456' (no SMS sent).
+     * - In local/testing or for test numbers: returns fixed '1234' (no SMS sent).
      * - In production: delegates to MSG91 which generates and delivers the OTP.
      *
      * @param string $mobile
@@ -50,7 +50,7 @@ class OtpService
     {
         // Dev/test bypass — use fixed OTP, no SMS sent
         if ($this->shouldBypassMsg91($mobile)) {
-            $otp = '123456';
+            $otp = '1234';
             Log::info("OTP SENT (LOCAL) -> Mobile: {$mobile} | Code: {$otp}");
 
             return [
@@ -60,8 +60,6 @@ class OtpService
                 'message' => 'OTP sent successfully (dev mode)',
             ];
         }
-
-        $variables['OTP'] = rand(100000, 999999);
 
         // Production — send via MSG91
         $result = $this->msg91->sendOtp($mobile, $variables);
@@ -101,7 +99,7 @@ class OtpService
     {
         // Dev/test bypass — validate against DB
         if ($this->shouldBypassMsg91($user->phone)) {
-            if (app()->environment('local') && $otp === '123456') {
+            if (app()->environment('local') && $otp === '1234') {
                 return true;
             }
 
@@ -133,7 +131,7 @@ class OtpService
     {
         // Dev/test bypass
         if ($this->shouldBypassMsg91($mobile)) {
-            Log::info("OTP RESEND (LOCAL) -> Mobile: {$mobile} | Code: 123456");
+            Log::info("OTP RESEND (LOCAL) -> Mobile: {$mobile} | Code: 1234");
 
             return [
                 'success' => true,

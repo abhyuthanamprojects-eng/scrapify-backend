@@ -76,7 +76,7 @@ class WebPickupController extends Controller
 
     public function verifyCode(Request $request, Msg91Service $sms)
     {
-        $data = $request->validate(['phone' => ['required', 'regex:/^[6-9][0-9]{9}$/'], 'otp' => ['required', 'digits:6']]);
+        $data = $request->validate(['phone' => ['required', 'regex:/^[6-9][0-9]{9}$/'], 'otp' => ['required', 'digits:4']]);
         if ($request->session()->get('web_pickup_phone') !== $data['phone'] || ! $sms->verifyOtp($data['phone'], $data['otp'])['success']) {
             return response()->json(['message' => 'Invalid or expired verification code.'], 422);
         }

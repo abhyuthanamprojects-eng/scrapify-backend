@@ -37,7 +37,7 @@ class AuthController extends Controller
         operationId: "sendOtp",
         tags: ["Auth"],
         summary: "Send OTP to mobile number",
-        description: "Sends a 6-digit OTP to the provided mobile number via MSG91.",
+        description: "Sends a 4-digit OTP to the provided mobile number via MSG91.",
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -216,7 +216,7 @@ class AuthController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'phone' => 'required|string|regex:/^[6-9]\d{9}$/',
-            'otp' => 'required|string|digits:6',
+            'otp' => 'required|string|digits:4',
             'device_name' => 'required|string',
             'referral_code' => 'nullable|string|size:6',
             'latitude' => 'nullable|numeric|between:-90,90',
@@ -296,7 +296,7 @@ class AuthController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'phone' => 'required|string|regex:/^[6-9]\d{9}$/',
-            'otp' => 'required|string|digits:6',
+            'otp' => 'required|string|digits:4',
             'device_name' => 'required|string',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
@@ -344,7 +344,7 @@ class AuthController extends Controller
                 required: ["phone", "otp", "device_name"],
                 properties: [
                     new OA\Property(property: "phone", type: "string", example: "9876543210"),
-                    new OA\Property(property: "otp", type: "string", example: "123456"),
+                    new OA\Property(property: "otp", type: "string", example: "1234"),
                     new OA\Property(property: "device_name", type: "string", example: "My Device")
                 ]
             )
@@ -376,7 +376,7 @@ class AuthController extends Controller
 
         $validator = Validator::make($request->all(), [
             'phone' => 'required|string|regex:/^[6-9]\d{9}$/',
-            'otp' => 'required|string|digits:6',
+            'otp' => 'required|string|digits:4',
             'device_name' => 'required|string',
             'role' => 'required|string|in:pickup_boy,channel_partner,warehouse,admin',
             'referral_code' => 'nullable|string|size:6',
