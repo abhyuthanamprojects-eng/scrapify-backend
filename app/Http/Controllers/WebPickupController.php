@@ -239,7 +239,7 @@ class WebPickupController extends Controller
         $request->session()->forget(['web_pickup_phone', 'web_pickup_verified']);
         $payload = $response->getData(true);
         $code = $payload['data']['pickup_code'] ?? '';
-        $template = AppSetting::get('msg91_web_booking_template_id', config('services.msg91.web_booking_template_id'));
+        $template = AppSetting::get('msg91_web_booking_template_id') ?: config('services.msg91.web_booking_template_id');
         if ($template && $code) {
             try { $sms->sendSms($phone, $template, ['VAR1' => $code]); } catch (\Throwable $e) { report($e); }
         }

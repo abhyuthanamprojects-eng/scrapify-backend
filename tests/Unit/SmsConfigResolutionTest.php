@@ -78,6 +78,17 @@ class SmsConfigResolutionTest extends TestCase
         $this->assertContains(Msg91SmsChannel::class, $channels);
     }
 
+    public function test_web_booking_notification_keeps_database_channel_without_duplicate_sms(): void
+    {
+        config(['services.msg91.auth_key' => 'config_auth_key']);
+
+        $user = new User(['phone' => '9876543210']);
+        $pickup = new PickupRequest(['pickup_code' => 'SCR-TEST-1234', 'status' => 'pending']);
+
+        $this->assertSame(['database'], (new PickupStatusNotification($pickup, 'pending', false))->via($user));
+        $this->assertContains(Msg91SmsChannel::class, (new PickupStatusNotification($pickup, 'pending'))->via($user));
+    }
+
     public function test_pickup_status_notification_resolves_fallback_template_id()
     {
         // Arrange

@@ -59,6 +59,12 @@ class WebPickupFlowTest extends TestCase
         $this->mock(Msg91Service::class, function (MockInterface $mock) {
             $mock->shouldReceive('sendOtp')->once()->andReturn(['success' => true]);
             $mock->shouldReceive('verifyOtp')->once()->andReturn(['success' => true]);
+            $mock->shouldReceive('sendSms')->once()->withArgs(function ($phone, $template, $variables) {
+                return $phone === '9876543210'
+                    && $template === '6b18f6519cda3ec02800b8e3'
+                    && isset($variables['VAR1'])
+                    && str_starts_with($variables['VAR1'], 'SCR-');
+            })->andReturn(['success' => true]);
         });
         $this->postJson('/web-pickup/send-code', ['phone' => $user->phone])->assertOk();
         $this->postJson('/web-pickup/verify-code', ['phone' => $user->phone, 'otp' => '1234'])->assertOk();
@@ -90,6 +96,7 @@ class WebPickupFlowTest extends TestCase
         ]);
         $response->assertCreated();
         $pickup = \App\Models\PickupRequest::where('customer_id', $user->id)->firstOrFail();
+        $this->assertSame($pickup->pickup_code, $response->json('booking_code'));
         $this->assertEquals(400, $pickup->estimated_amount);
         $this->assertCount(4, $pickup->images);
         Storage::disk('public')->assertExists($pickup->images->first()->image_path);

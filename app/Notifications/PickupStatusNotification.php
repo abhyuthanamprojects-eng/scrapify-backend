@@ -19,12 +19,14 @@ class PickupStatusNotification extends Notification
     protected $pickupRequest;
     protected $status;
     protected $type; // 'pickup' or 'donation'
+    protected bool $sendSms;
 
-    public function __construct(PickupRequest $pickupRequest, string $status)
+    public function __construct(PickupRequest $pickupRequest, string $status, bool $sendSms = true)
     {
         $this->pickupRequest = $pickupRequest;
         $this->status = $status;
         $this->type = ($pickupRequest->request_type === 'donation') ? 'donation' : 'pickup';
+        $this->sendSms = $sendSms;
     }
 
     /**
@@ -41,7 +43,7 @@ class PickupStatusNotification extends Notification
 
         // Add SMS channel if user has a phone number and MSG91 is configured
         $authKey = \App\Models\AppSetting::get('msg91_auth_key') ?: config('services.msg91.auth_key');
-        if ($notifiable->phone && $authKey) {
+        if ($this->sendSms && $notifiable->phone && $authKey) {
             $channels[] = Msg91SmsChannel::class;
         }
 

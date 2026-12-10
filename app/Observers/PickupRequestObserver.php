@@ -15,7 +15,9 @@ class PickupRequestObserver
     {
         // Notify customer that request is booked
         if ($pickupRequest->customer) {
-            $pickupRequest->customer->notify(new PickupStatusNotification($pickupRequest, 'pending'));
+            // The website sends its DLT verified booking SMS after the booking commits.
+            $sendSms = !request()->is('web-pickup/book');
+            $pickupRequest->customer->notify(new PickupStatusNotification($pickupRequest, 'pending', $sendSms));
         }
     }
 

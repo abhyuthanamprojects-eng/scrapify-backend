@@ -43,7 +43,7 @@ return [
         'auth_key' => env('MSG91_AUTH_KEY'),
         'otp_template_id' => env('MSG91_OTP_TEMPLATE_ID'),
         'sms_template_id' => env('MSG91_SMS_TEMPLATE_ID'),
-        'web_booking_template_id' => env('MSG91_WEB_BOOKING_TEMPLATE_ID'),
+        'web_booking_template_id' => env('MSG91_WEB_BOOKING_TEMPLATE_ID') ?: '6b18f6519cda3ec02800b8e3',
         // Airtel DLT approval for the matching website pickup confirmation text.
         'web_booking_dlt_template_id' => '1077225390005298499',
         'sender_id' => env('MSG91_SENDER_ID', 'SCRPI'),
