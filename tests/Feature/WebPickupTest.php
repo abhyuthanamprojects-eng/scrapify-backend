@@ -21,7 +21,7 @@ class WebPickupTest extends TestCase
             $mock->shouldNotReceive('verifyOtp');
         });
         $this->postJson('/web-pickup/send-code', ['phone' => '9876543210'])->assertOk();
-        $this->postJson('/web-pickup/verify-code', ['phone' => '9876543211', 'otp' => '1234'])->assertUnprocessable();
+        $this->postJson('/web-pickup/verify-code', ['phone' => '9876543211', 'otp' => '123456'])->assertUnprocessable();
     }
 
     public function test_failed_code_does_not_authorize_booking(): void
@@ -31,18 +31,18 @@ class WebPickupTest extends TestCase
             $mock->shouldReceive('verifyOtp')->once()->andReturn(['success' => false]);
         });
         $this->postJson('/web-pickup/send-code', ['phone' => '9876543210'])->assertOk();
-        $this->postJson('/web-pickup/verify-code', ['phone' => '9876543210', 'otp' => '1234'])->assertUnprocessable();
+        $this->postJson('/web-pickup/verify-code', ['phone' => '9876543210', 'otp' => '123456'])->assertUnprocessable();
         $this->postJson('/web-pickup/book', [])->assertForbidden();
     }
 
-    public function test_six_digit_code_is_rejected_before_msg91_verification(): void
+    public function test_four_digit_code_is_rejected_before_msg91_verification(): void
     {
         $this->mock(Msg91Service::class, function (MockInterface $mock) {
             $mock->shouldReceive('sendOtp')->once()->andReturn(['success' => true]);
             $mock->shouldNotReceive('verifyOtp');
         });
         $this->postJson('/web-pickup/send-code', ['phone' => '9876543210'])->assertOk();
-        $this->postJson('/web-pickup/verify-code', ['phone' => '9876543210', 'otp' => '123456'])
+        $this->postJson('/web-pickup/verify-code', ['phone' => '9876543210', 'otp' => '1234'])
             ->assertUnprocessable()->assertJsonValidationErrors('otp');
     }
 }

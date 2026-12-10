@@ -67,7 +67,7 @@ class WebPickupFlowTest extends TestCase
             })->andReturn(['success' => true]);
         });
         $this->postJson('/web-pickup/send-code', ['phone' => $user->phone])->assertOk();
-        $this->postJson('/web-pickup/verify-code', ['phone' => $user->phone, 'otp' => '1234'])->assertOk();
+        $this->postJson('/web-pickup/verify-code', ['phone' => $user->phone, 'otp' => '123456'])->assertOk();
         $this->postJson('/web-pickup/eligibility', ['items' => [['category_id' => $category->id, 'quantity' => 2, 'estimated_price' => 99999]]])
             ->assertOk()->assertJsonPath('data.basket_value', 500)->assertJsonPath('data.pickup_charge', 100);
         $this->postJson('/web-pickup/eligibility', ['items' => [['category_id' => $category->id, 'quantity' => 4]]])

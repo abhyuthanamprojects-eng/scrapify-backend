@@ -36,7 +36,7 @@ class ApiEndpointsTest extends TestCase
 
         $response = $this->postJson('/api/auth/login/verify-otp', [
             'phone' => '9999999999',
-            'otp' => '1234',
+            'otp' => '123456',
             'device_name' => 'Test Device'
         ]);
         $response->assertStatus(200)
@@ -44,7 +44,7 @@ class ApiEndpointsTest extends TestCase
 
         $this->postJson('/api/auth/login/verify-otp', [
             'phone' => '9999999999',
-            'otp' => '123456',
+            'otp' => '1234',
             'device_name' => 'Test Device',
         ])->assertUnprocessable()->assertJsonValidationErrors('otp');
 
