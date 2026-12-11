@@ -12,6 +12,7 @@ Route::get('/', function () {
 Route::prefix('web-pickup')->group(function () {
     Route::get('options', [\App\Http\Controllers\WebPickupController::class, 'options']);
     Route::post('eligibility', [\App\Http\Controllers\WebPickupController::class, 'eligibility'])->middleware('throttle:30,1,web-eligibility');
+    Route::post('check-location', [\App\Http\Controllers\WebPickupController::class, 'checkLocation'])->middleware('throttle:30,1,web-location');
     Route::post('send-code', [\App\Http\Controllers\WebPickupController::class, 'sendCode'])->middleware('throttle:5,1,web-send-code');
     Route::post('verify-code', [\App\Http\Controllers\WebPickupController::class, 'verifyCode'])->middleware('throttle:10,1,web-verify-code');
     Route::post('book', [\App\Http\Controllers\WebPickupController::class, 'store'])->middleware('throttle:5,1,web-book');

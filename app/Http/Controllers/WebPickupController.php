@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\CategoryType;
 use App\Models\City;
 use App\Models\User;
+use App\Models\Warehouse;
 use App\Services\Msg91Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -126,6 +127,26 @@ class WebPickupController extends Controller
         }
         $request->merge(['items' => $items, 'request_type' => 'scrap']);
         return $pickups->checkBookingEligibility($request);
+    }
+
+    public function checkLocation(Request $request)
+    {
+        $verified = $request->session()->get('web_pickup_verified');
+        if (! $verified || ($verified['expires'] ?? 0) < now()->timestamp) {
+            return response()->json(['message' => 'Please verify your mobile number again.'], 403);
+        }
+
+        $data = $request->validate([
+            'pincode' => ['required', 'regex:/^[0-9]{6}$/'],
+            'saved_address_id' => 'nullable|integer',
+        ]);
+
+        if (! Warehouse::findBestByPincode($data['pincode'])) {
+            $message = 'Service is not available at this location yet. Please try a different address or contact support.';
+            return response()->json(['message' => $message, 'errors' => ['warehouse' => [$message]]], 422);
+        }
+
+        return response()->json(['message' => 'Pickup service is available at this location.', 'serviceable' => true]);
     }
 
     public function store(Request $request, PickupRequestController $pickups, Msg91Service $sms)

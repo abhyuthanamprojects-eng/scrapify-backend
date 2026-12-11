@@ -68,6 +68,10 @@ class WebPickupFlowTest extends TestCase
         });
         $this->postJson('/web-pickup/send-code', ['phone' => $user->phone])->assertOk();
         $this->postJson('/web-pickup/verify-code', ['phone' => $user->phone, 'otp' => '123456'])->assertOk();
+        $this->postJson('/web-pickup/check-location', ['pincode' => '110001'])
+            ->assertOk()->assertJsonPath('serviceable', true);
+        $this->postJson('/web-pickup/check-location', ['pincode' => '110002'])
+            ->assertUnprocessable()->assertJsonPath('message', 'Service is not available at this location yet. Please try a different address or contact support.');
         $this->postJson('/web-pickup/eligibility', ['items' => [['category_id' => $category->id, 'quantity' => 2, 'estimated_price' => 99999]]])
             ->assertOk()->assertJsonPath('data.basket_value', 500)->assertJsonPath('data.pickup_charge', 100);
         $this->postJson('/web-pickup/eligibility', ['items' => [['category_id' => $category->id, 'quantity' => 4]]])
